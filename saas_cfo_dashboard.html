@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canopy | CFO Dashboard</title>
+<style>
+:root{
+ --bg:#081b16;--sidebar:#061510;--panel:#102a21;--panel2:#143329;--line:#29483b;
+ --gold:#d8b66b;--gold2:#f0d99b;--text:#f2f1e9;--muted:#9aada2;
+ --green:#8bc7a1;--rust:#c77c67;--shadow:0 18px 50px rgba(0,0,0,.18);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5}
+.sidebar{position:fixed;inset:0 auto 0 0;width:238px;background:var(--sidebar);border-right:1px solid #1b392d;padding:30px 18px;display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 10px 34px}
+.brand-mark{width:34px;height:34px;border:1px solid var(--gold);border-radius:10px;display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;font-size:22px}
+.brand-name{font-family:Georgia,serif;font-size:21px;letter-spacing:.3px}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.7px;text-transform:uppercase}
+.nav-label{padding:0 12px 10px;color:#71877b;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:9px;color:#a9b9af;text-decoration:none;margin:3px 0;transition:.2s}
+.nav a:hover,.nav a.active{background:#17372b;color:var(--gold2)}
+.nav-icon{width:18px;text-align:center;font-size:15px}.side-bottom{margin-top:auto;padding:18px 11px 0;border-top:1px solid #1b392d;color:#71877b;font-size:11px}
+.side-bottom strong{display:block;color:#c3d0c6;font-size:12px;font-weight:500;margin-bottom:3px}
+main{margin-left:238px;padding:34px 42px 70px;max-width:1800px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;gap:20px}
+.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--gold);font-weight:700}
+h1{font:normal 34px/1.2 Georgia,"Times New Roman",serif;margin:8px 0 7px;letter-spacing:-.4px}
+.subtitle{color:var(--muted);font-size:13px}
+.period{border:1px solid var(--line);border-radius:9px;padding:9px 13px;color:#c2cec5;background:#0d241c;font-size:12px;white-space:nowrap}
+.section{scroll-margin-top:24px;margin-top:36px}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:16px}
+.section-title{font:normal 25px/1.2 Georgia,serif;margin:0}
+.section-note{font-size:11px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.card{background:linear-gradient(145deg,#143329,#10271f);border:1px solid #234538;border-radius:13px;box-shadow:var(--shadow)}
+.kpi{padding:19px 20px 18px;min-height:151px;position:relative;overflow:hidden}
+.kpi:after{content:"";position:absolute;right:-32px;top:-42px;width:112px;height:112px;border:1px solid rgba(216,182,107,.12);border-radius:50%}
+.kpi-label{color:#a7b8ad;font-size:11px;letter-spacing:.8px;text-transform:uppercase;font-weight:650}
+.kpi-value{font:normal clamp(25px,2.1vw,34px)/1.2 Georgia,serif;letter-spacing:-.6px;margin:14px 0 10px;color:#f4f0e4;white-space:nowrap}
+.kpi-foot{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}
+.delta{font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.positive{color:var(--green)}.negative{color:var(--rust)}.neutral{color:var(--muted)}
+.chart-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.customer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.chart-card{padding:18px 18px 13px;min-width:0}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:7px}
+.chart-title{font-size:13px;font-weight:650;color:#e8eee8}.chart-unit{font-size:10px;color:var(--muted);margin-top:3px}
+.chart-latest{font:normal 20px Georgia,serif;color:var(--gold2);white-space:nowrap}
+.chart-wrap{width:100%;height:210px;position:relative}
+.chart-wrap svg{width:100%;height:100%;overflow:visible}
+.gridline{stroke:#29483b;stroke-width:1;stroke-dasharray:3 5}
+.axis-label{fill:#81978a;font-size:9px}
+.chart-line{fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.chart-area{fill:url(#areaFill);opacity:.16}
+.chart-dot{fill:var(--gold2);stroke:#143329;stroke-width:2}
+.chart-legend{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;margin-top:3px}
+.table-card{overflow:hidden}
+.table-toolbar{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.table-caption{font-size:11px;color:var(--muted)}
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px;font-variant-numeric:tabular-nums}
+thead th{background:#0d241c;color:#a9b9ae;font-size:10px;letter-spacing:.7px;text-transform:uppercase;font-weight:650;text-align:right;padding:13px 16px;white-space:nowrap}
+thead th:first-child,tbody td:first-child{text-align:left}
+tbody td{padding:12px 16px;text-align:right;border-top:1px solid rgba(41,72,59,.65);font-size:12px;color:#dce5dd;white-space:nowrap}
+tbody tr:hover{background:rgba(216,182,107,.045)}
+tbody td:first-child{color:#f0d99b;font-weight:650}
+tbody td.profit-cell{color:var(--green)}
+.footer-note{margin-top:15px;color:#82968a;font-size:10px;line-height:1.6}
+.mobile-menu{display:none}
+@media(max-width:1150px){main{padding:30px 25px}.sidebar{width:205px}main{margin-left:205px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{width:64px;padding:20px 8px}.brand{padding:0 7px 28px}.brand-name,.brand-sub,.nav-label,.nav-text,.side-bottom{display:none}.brand-mark{width:40px;height:40px}.nav a{justify-content:center;padding:13px 5px}.nav-icon{font-size:18px}main{margin-left:64px;padding:24px 15px 50px}.topbar{display:block}.period{display:inline-block;margin-top:15px}.kpis{gap:10px}.kpi{padding:15px;min-height:137px}.kpi-value{font-size:25px}.customer-grid{grid-template-columns:1fr}.section-title{font-size:23px}.chart-wrap{height:195px}}
+@media(max-width:420px){.kpis{grid-template-columns:1fr 1fr}.kpi-value{font-size:22px}.kpi-foot{font-size:10px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+ <div class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">Canopy</div><div class="brand-sub">Finance intelligence</div></div></div>
+ <div class="nav-label">Workspace</div>
+ <nav class="nav">
+  <a href="#overview" class="active"><span class="nav-icon">◫</span><span class="nav-text">Overview</span></a>
+  <a href="#pnl"><span class="nav-icon">▤</span><span class="nav-text">P&amp;L</span></a>
+  <a href="#customers"><span class="nav-icon">◎</span><span class="nav-text">Customers</span></a>
+ </nav>
+ <div class="side-bottom"><strong>Executive reporting</strong>Monthly performance view</div>
+</aside>
+<main>
+ <header class="topbar">
+  <div><div class="eyebrow">Financial performance / SaaS</div><h1>Company overview</h1><div class="subtitle">A clear view of growth, profitability and customer health.</div></div>
+  <div class="period" id="period">Reporting period · —</div>
+ </header>
+
+ <section id="overview" class="section" style="margin-top:0">
+  <div class="section-head"><h2 class="section-title">Performance snapshot</h2><span class="section-note" id="snapshot-note">Latest month vs. prior month</span></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="section-head" style="margin-top:31px"><h2 class="section-title">Financial trends</h2><span class="section-note">Full available history</span></div>
+  <div class="chart-grid" id="overview-charts"></div>
+ </section>
+
+ <section id="customers" class="section">
+  <div class="section-head"><h2 class="section-title">Customer analytics</h2><span class="section-note">Acquisition, scale and retention</span></div>
+  <div class="customer-grid" id="customer-charts"></div>
+ </section>
+
+ <section id="pnl" class="section">
+  <div class="section-head"><h2 class="section-title">Profit &amp; loss</h2><span class="section-note">Monthly financial performance</span></div>
+  <div class="card table-card">
+   <div class="table-toolbar"><div class="chart-title">Monthly P&amp;L</div><div class="table-caption" id="table-caption">All reported months · newest first</div></div>
+   <div class="table-scroll"><table><thead><tr><th>Month</th><th>Revenue</th><th>COGS</th><th>Operating expenses</th><th>Net profit</th><th>Net margin</th></tr></thead><tbody id="pnl-body"></tbody></table></div>
+  </div>
+  <div class="footer-note">Source: supplied monthly SaaS dataset. Net Profit Margin = Net Profit ÷ Revenue. Month-over-month movement compares each metric with the immediately preceding reported month. Favorability is directional: higher revenue, margin and active customers are positive; lower churn is positive. All chart series use the full available history.</div>
+ </section>
+</main>
+<script>
+const DATA = [{"month":"2022-01","revenue":152483.57,"cogs":44408.92,"opex":74228.49,"profit":33846.17,"active":1246,"new":117,"churn":4.55,"arr":152855.34,"cac":943.48,"employees":35},{"month":"2022-02","revenue":152569.55,"cogs":46031.43,"opex":73136.23,"profit":33401.89,"active":1265,"new":123,"churn":4.46,"arr":153827.61,"cac":948.63,"employees":36},{"month":"2022-03","revenue":159760.18,"cogs":45633.41,"opex":76893.62,"profit":37233.15,"active":1294,"new":189,"churn":4.34,"arr":161927.41,"cac":969.57,"employees":37},{"month":"2022-04","revenue":167397.76,"cogs":52242.81,"opex":74419.77,"profit":40735.17,"active":1349,"new":185,"churn":4.24,"arr":172177.15,"cac":948.18,"employees":36},{"month":"2022-05","revenue":161872.71,"cogs":45807.07,"opex":75779.79,"profit":40285.85,"active":1402,"new":144,"churn":4.31,"arr":162031.03,"cac":951.27,"employees":38},{"month":"2022-06","revenue":165133.66,"cogs":52756.16,"opex":81139.62,"profit":31237.88,"active":1459,"new":182,"churn":4.4,"arr":163379.51,"cac":938.19,"employees":36},{"month":"2022-07","revenue":177461.28,"cogs":55170.9,"opex":77484.82,"profit":44805.56,"active":1412,"new":173,"churn":4.3,"arr":180604.33,"cac":938.87,"employees":37},{"month":"2022-08","revenue":176663.26,"cogs":50869.94,"opex":76675.89,"profit":49117.43,"active":1473,"new":153,"churn":4.12,"arr":174234.13,"cac":942.78,"employees":39},{"month":"2022-09","revenue":173739.58,"cogs":48685.46,"opex":81735.98,"profit":43318.14,"active":1555,"new":181,"churn":4.22,"arr":173103.4,"cac":935.61,"employees":38},{"month":"2022-10","revenue":182060.63,"cogs":56915.51,"opex":79147.39,"profit":45997.72,"active":1576,"new":168,"churn":4.21,"arr":177455.84,"cac":913.42,"employees":40},{"month":"2022-11","revenue":180291.61,"cogs":55579.27,"opex":79833.04,"profit":44879.29,"active":1602,"new":162,"churn":4.04,"arr":175157.09,"cac":943.24,"employees":39},{"month":"2022-12","revenue":183540.92,"cogs":56743.56,"opex":87529.72,"profit":39267.64,"active":1717,"new":197,"churn":4.11,"arr":188635.81,"cac":922.33,"employees":39},{"month":"2023-01","revenue":190340.25,"cogs":59167.42,"opex":82397.41,"profit":48775.42,"active":1737,"new":179,"churn":4.06,"arr":194177.28,"cac":947.63,"employees":42},{"month":"2023-02","revenue":182824.9,"cogs":51732.46,"opex":74074.95,"profit":57017.49,"active":1733,"new":151,"churn":3.91,"arr":184974.64,"cac":931.43,"employees":40},{"month":"2023-03","revenue":187027.58,"cogs":55049.44,"opex":87208.16,"profit":44769.98,"active":1777,"new":123,"churn":4.02,"arr":186005.89,"cac":923.32,"employees":43},{"month":"2023-04","revenue":196101.61,"cogs":55817.33,"opex":85374.46,"profit":54909.82,"active":1897,"new":137,"churn":4.0,"arr":192257.56,"cac":925.05,"employees":41},{"month":"2023-05","revenue":197109.76,"cogs":61995.78,"opex":86930.41,"profit":48183.57,"active":1915,"new":102,"churn":4.02,"arr":193046.58,"cac":917.61,"employees":42},{"month":"2023-06","revenue":207006.02,"cogs":63122.74,"opex":91029.14,"profit":52854.14,"active":1940,"new":90,"churn":3.98,"arr":203903.95,"cac":911.87,"employees":43},{"month":"2023-07","revenue":204155.53,"cogs":59865.74,"opex":89683.58,"profit":54606.21,"active":1964,"new":117,"churn":3.7,"arr":204758.53,"cac":916.86,"employees":44},{"month":"2023-08","revenue":204895.0,"cogs":57891.51,"opex":92338.02,"profit":54665.47,"active":2015,"new":197,"churn":3.7,"arr":207533.18,"cac":921.68,"employees":45},{"month":"2023-09","revenue":222545.64,"cogs":65081.09,"opex":84519.44,"profit":72945.11,"active":2057,"new":197,"churn":3.81,"arr":224684.71,"cac":906.22,"employees":45},{"month":"2023-10","revenue":217349.38,"cogs":63684.96,"opex":89966.9,"profit":63697.51,"active":2144,"new":102,"churn":3.78,"arr":214479.51,"cac":902.69,"employees":46},{"month":"2023-11","revenue":222076.77,"cogs":68662.64,"opex":100485.4,"profit":52928.73,"active":2106,"new":184,"churn":3.74,"arr":228137.67,"cac":903.4,"employees":46},{"month":"2023-12","revenue":217876.26,"cogs":66561.7,"opex":95925.8,"profit":55388.76,"active":2160,"new":188,"churn":4.04,"arr":220986.18,"cac":914.52,"employees":46},{"month":"2024-01","revenue":225538.96,"cogs":71154.95,"opex":90436.42,"profit":63947.59,"active":2284,"new":91,"churn":3.67,"arr":226274.49,"cac":917.57,"employees":48},{"month":"2024-02","revenue":232076.35,"cogs":69364.98,"opex":93970.74,"profit":68740.63,"active":2292,"new":107,"churn":3.69,"arr":233632.02,"cac":904.71,"employees":49},{"month":"2024-03","revenue":229027.64,"cogs":65223.35,"opex":95420.96,"profit":68383.33,"active":2368,"new":178,"churn":3.63,"arr":227922.81,"cac":904.94,"employees":47},{"month":"2024-04","revenue":239921.97,"cogs":74023.07,"opex":100931.13,"profit":64967.76,"active":2372,"new":120,"churn":3.57,"arr":236290.48,"cac":890.88,"employees":50},{"month":"2024-05","revenue":238301.15,"cogs":73976.16,"opex":99921.74,"profit":64403.26,"active":2389,"new":77,"churn":3.43,"arr":236241.84,"cac":903.98,"employees":50},{"month":"2024-06","revenue":243106.75,"cogs":73527.9,"opex":100145.88,"profit":69432.97,"active":2440,"new":96,"churn":3.5,"arr":246867.8,"cac":898.78,"employees":50},{"month":"2024-07","revenue":244817.55,"cogs":76098.77,"opex":103928.79,"profit":64789.99,"active":2547,"new":96,"churn":3.31,"arr":237684.45,"cac":884.2,"employees":51},{"month":"2024-08","revenue":260348.35,"cogs":78039.89,"opex":106954.49,"profit":75353.96,"active":2538,"new":90,"churn":3.33,"arr":254351.06,"cac":871.47,"employees":50},{"month":"2024-09","revenue":254280.34,"cogs":76515.32,"opex":105137.8,"profit":72627.22,"active":2639,"new":99,"churn":3.27,"arr":247353.78,"cac":875.19,"employees":51},{"month":"2024-10","revenue":252320.14,"cogs":74964.73,"opex":105005.51,"profit":72349.9,"active":2590,"new":166,"churn":3.29,"arr":245367.14,"cac":878.74,"employees":52},{"month":"2024-11","revenue":264982.29,"cogs":74464.47,"opex":106748.79,"profit":83769.03,"active":2643,"new":97,"churn":3.47,"arr":270633.74,"cac":895.1,"employees":51},{"month":"2024-12","revenue":258026.22,"cogs":73360.89,"opex":110924.5,"profit":73740.82,"active":2760,"new":180,"churn":3.02,"arr":261179.16,"cac":897.05,"employees":52},{"month":"2025-01","revenue":268435.62,"cogs":75499.44,"opex":110666.13,"profit":82270.05,"active":2774,"new":130,"churn":3.24,"arr":268019.66,"cac":875.17,"employees":53},{"month":"2025-02","revenue":260853.82,"cogs":79679.47,"opex":114895.27,"profit":66279.07,"active":2759,"new":117,"churn":2.97,"arr":254559.43,"cac":873.53,"employees":55},{"month":"2025-03","revenue":267272.11,"cogs":78196.94,"opex":108357.35,"profit":80717.83,"active":2802,"new":73,"churn":3.05,"arr":267137.66,"cac":878.27,"employees":54},{"month":"2025-04","revenue":278158.22,"cogs":83542.83,"opex":110985.61,"profit":83629.78,"active":2892,"new":104,"churn":3.17,"arr":277715.48,"cac":873.82,"employees":54},{"month":"2025-05","revenue":284127.12,"cogs":89870.16,"opex":118309.95,"profit":75947.0,"active":2900,"new":118,"churn":3.03,"arr":278555.98,"cac":881.05,"employees":55},{"month":"2025-06","revenue":284552.49,"cogs":82512.17,"opex":113140.51,"profit":88899.81,"active":3000,"new":86,"churn":2.88,"arr":283423.13,"cac":864.55,"employees":55},{"month":"2025-07","revenue":286378.28,"cogs":84886.91,"opex":123014.32,"profit":78477.05,"active":3012,"new":115,"churn":2.88,"arr":284634.32,"cac":877.32,"employees":56},{"month":"2025-08","revenue":288711.87,"cogs":89564.79,"opex":124229.52,"profit":74917.57,"active":3050,"new":186,"churn":2.98,"arr":290718.71,"cac":863.48,"employees":58},{"month":"2025-09","revenue":286085.65,"cogs":82722.22,"opex":125308.43,"profit":78055.0,"active":3071,"new":75,"churn":2.8,"arr":288404.55,"cac":872.45,"employees":57},{"month":"2025-10","revenue":293139.91,"cogs":82981.81,"opex":117347.0,"profit":92811.1,"active":3204,"new":168,"churn":2.86,"arr":285142.54,"cac":859.25,"employees":58},{"month":"2025-11","revenue":297696.81,"cogs":86805.43,"opex":122307.58,"profit":88583.8,"active":3168,"new":193,"churn":2.8,"arr":295457.16,"cac":853.87,"employees":58}];
+const latest = DATA[DATA.length-1], prior = DATA[DATA.length-2];
+const money = v => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(v);
+const money2 = v => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(v);
+const integer = v => new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(v);
+const pct = v => v.toFixed(2)+'%';
+const margin = d => d.profit/d.revenue*100;
+const signed = (v, suffix='') => (v>0?'+':'')+v.toFixed(2)+suffix;
+const deltaPct = (a,b) => b===0 ? 0 : (a-b)/Math.abs(b)*100;
+const kpis = [
+ {name:'Revenue',value:money(latest.revenue),change:deltaPct(latest.revenue,prior.revenue),good:deltaPct(latest.revenue,prior.revenue)>=0,format:v=>signed(v,'%')},
+ {name:'Net Profit Margin',value:pct(margin(latest)),change:margin(latest)-margin(prior),good:margin(latest)>=margin(prior),format:v=>signed(v,' pp')},
+ {name:'Active Customers',value:integer(latest.active),change:deltaPct(latest.active,prior.active),good:latest.active>=prior.active,format:v=>signed(v,'%')},
+ {name:'Churn Rate',value:pct(latest.churn),change:latest.churn-prior.churn,good:latest.churn<=prior.churn,format:v=>signed(v,' pp')}
+];
+document.getElementById('period').textContent='Reporting period · '+latest.month;
+document.getElementById('snapshot-note').textContent=latest.month+' vs. '+prior.month;
+document.getElementById('kpis').innerHTML=kpis.map(k=>{
+ const up=k.change>0, down=k.change<0, arrow=up?'↑':down?'↓':'—';
+ const cls=k.change===0?'neutral':k.good?'positive':'negative';
+ return `<article class="card kpi"><div class="kpi-label">${k.name}</div><div class="kpi-value">${k.value}</div><div class="kpi-foot"><span class="delta ${cls}">${arrow} ${k.format(k.change)}</span><span>vs. prior month</span></div></article>`;
+}).join('');
+function chartCard(title, unit, key, formatter, colorIndex=0){
+ const vals=DATA.map(d=>d[key]), min=Math.min(...vals), max=Math.max(...vals), span=(max-min)||1;
+ const W=560,H=205,L=48,R=12,T=12,B=31, iw=W-L-R, ih=H-T-B;
+ const x=i=>L+(i/(DATA.length-1))*iw, y=v=>T+(1-(v-min)/span)*ih;
+ const points=vals.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+ const area=`${L},${H-B} ${points} ${W-R},${H-B}`;
+ const grid=[0,.25,.5,.75,1].map(t=>{
+  const val=min+(1-t)*span, yy=T+t*ih;
+  return `<line class="gridline" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="axis-label" x="${L-8}" y="${yy+3}" text-anchor="end">${formatter(val,true)}</text>`;
+ }).join('');
+ const ticks=[0,Math.round((DATA.length-1)*.25),Math.round((DATA.length-1)*.5),Math.round((DATA.length-1)*.75),DATA.length-1];
+ const labels=ticks.map(i=>`<text class="axis-label" x="${x(i)}" y="${H-8}" text-anchor="middle">${DATA[i].month}</text>`).join('');
+ const dots=vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="2.1" fill="#e5c77f"><title>${DATA[i].month}: ${formatter(v,false)}</title></circle>`).join('');
+ return `<article class="card chart-card"><div class="chart-head"><div><div class="chart-title">${title}</div><div class="chart-unit">${unit}</div></div><div class="chart-latest">${formatter(vals[vals.length-1],false)}</div></div><div class="chart-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title} trend"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#d8b66b"/><stop offset="100%" stop-color="#d8b66b" stop-opacity="0"/></linearGradient></defs>${grid}<polygon class="chart-area" points="${area}"/><polyline class="chart-line" points="${points}"/>${dots}${labels}</svg></div><div class="chart-legend"><span>${DATA[0].month}</span><span>${DATA.length} monthly observations</span><span>${latest.month}</span></div></article>`;
+}
+document.getElementById('overview-charts').innerHTML =
+ chartCard('Revenue trend','USD · monthly revenue','revenue',v=>money(v))+
+ chartCard('ARR trend','USD · annual recurring revenue','arr',v=>money(v))+
+ chartCard('Net profit trend','USD · monthly net profit','profit',v=>money(v));
+document.getElementById('customer-charts').innerHTML =
+ chartCard('Active customers','Customers · month-end','active',v=>integer(v))+
+ chartCard('New customers','Customers · monthly additions','new',v=>integer(v))+
+ chartCard('Customer acquisition cost','USD · CAC','cac',v=>money(v))+
+ chartCard('Churn rate','Percent · monthly churn','churn',v=>pct(v));
+document.getElementById('pnl-body').innerHTML=[...DATA].reverse().map(d=>{
+ const m=margin(d);
+ return `<tr><td>${d.month}</td><td>${money2(d.revenue)}</td><td>${money2(d.cogs)}</td><td>${money2(d.opex)}</td><td class="profit-cell">${money2(d.profit)}</td><td>${pct(m)}</td></tr>`;
+}).join('');
+document.getElementById('table-caption').textContent=DATA.length+' reported months · newest first';
+const links=[...document.querySelectorAll('.nav a')];
+const sections=['overview','pnl','customers'].map(id=>document.getElementById(id));
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}}),{rootMargin:'-20% 0px -65% 0px'});
+sections.forEach(s=>observer.observe(s));
+</script>
+</body></html>
